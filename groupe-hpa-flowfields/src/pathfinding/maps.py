@@ -49,16 +49,22 @@ def _value_noise(h: int, w: int, rng: np.random.Generator, octaves: int = 4,
     return total / norm
 
 
-def open_world(h: int = 256, w: int = 256, seed: int = 0, water: float = 0.30,
-               mountain: float = 0.72, forest_density: float = 0.08) -> Grid:
-    """Monde ouvert : lacs (bruit bas), montagnes (bruit haut), bosquets épars."""
+def open_world(h: int = 256, w: int = 256, seed: int = 0, water: float = 0.22,
+               mountain: float = 0.13, forest_density: float = 0.25) -> Grid:
+    """Monde ouvert : lacs (bruit bas), montagnes (bruit haut), forêts denses.
+
+    ``water`` et ``mountain`` sont des **fractions de la carte** (seuils pris
+    sur les quantiles du bruit), ce qui rend la proportion d'obstacles stable
+    d'une graine à l'autre.
+    """
     rng = np.random.default_rng(seed)
     height = _value_noise(h, w, rng, octaves=5, base_scale=max(8, min(h, w) // 4))
     moisture = _value_noise(h, w, rng, octaves=3, base_scale=max(8, min(h, w) // 8))
-    blocked = (height < water) | (height > mountain)
-    # forêts : cellules isolées dans les zones humides
-    forest = (moisture > 0.55) & (rng.random((h, w)) < forest_density)
-    blocked |= forest
+    lo, hi = np.quantile(height, [water, 1.0 - mountain])
+    blocked = (height < lo) | (height > hi)
+    # forêts : arbres épars dans les 30 % de zones les plus humides
+    wet = moisture > np.quantile(moisture, 0.70)
+    blocked |= wet & (rng.random((h, w)) < forest_density)
     return keep_largest_component(Grid(~blocked))
 
 
