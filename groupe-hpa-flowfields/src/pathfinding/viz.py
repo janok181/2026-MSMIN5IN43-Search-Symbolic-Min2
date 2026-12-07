@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import sys
+
 import matplotlib
 
-matplotlib.use("Agg")  # rendu sans écran (scripts, notebook exécuté en batch)
+if "ipykernel" not in sys.modules:
+    matplotlib.use("Agg")  # rendu sans écran pour les scripts ; dans Jupyter, on garde l'affichage inline
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib import animation  # noqa: E402
