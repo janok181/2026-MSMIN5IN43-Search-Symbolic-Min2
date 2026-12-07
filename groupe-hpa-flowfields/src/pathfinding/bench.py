@@ -120,8 +120,15 @@ def benchmark_agents(grid: Grid, n_agents_list=(1, 10, 50, 100, 200), cluster_si
 
 
 def benchmark_dynamic(grid: Grid, n_events: int = 30, cluster_size: int = 16, seed: int = 0,
-                      check: bool = True, full_hpa_every: int = 5) -> list[dict]:
-    """Obstacles qui apparaissent sur le chemin courant des agents.
+                      check: bool = True, full_hpa_every: int = 5,
+                      placement: str = "on_path") -> list[dict]:
+    """Obstacles qui apparaissent pendant la simulation.
+
+    ``placement`` :
+    * ``"on_path"`` : sur le chemin courant d'un agent (pire cas : tout ce qui
+      passait par là doit être recalculé) ;
+    * ``"random"``  : n'importe quelle cellule libre (cas courant : beaucoup
+      d'obstacles tombent dans des zones que peu de chemins traversent).
 
     Pour chaque événement, on mesure la réparation locale et le recalcul
     complet, pour le champ de flux et pour HPA*. Si ``check``, on vérifie que
@@ -135,13 +142,16 @@ def benchmark_dynamic(grid: Grid, n_events: int = 30, cluster_size: int = 16, se
     hpa = HPAStar(g, cluster_size)  # partage la même grille : mises à jour cohérentes
     rows = []
     for e in range(n_events):
-        # choisir une cellule sur le chemin d'un agent aléatoire (obstacle « gênant »)
-        s = tuple(map(int, free[rng.integers(len(free))]))
-        path = ff.path_from(s)
-        if not path or len(path) < 4:
-            continue
-        cell = path[rng.integers(1, len(path) - 1)]
-        if cell == goal:
+        if placement == "on_path":
+            # une cellule sur le chemin d'un agent aléatoire (obstacle « gênant »)
+            s = tuple(map(int, free[rng.integers(len(free))]))
+            path = ff.path_from(s)
+            if not path or len(path) < 4:
+                continue
+            cell = path[rng.integers(1, len(path) - 1)]
+        else:
+            cell = tuple(map(int, free[rng.integers(len(free))]))
+        if cell == goal or not g.is_free(*cell):
             continue
         st_ff = ff.set_obstacle(cell, blocked=True)
         # HPA* : la grille est déjà modifiée par le champ ; on répare le graphe
@@ -159,7 +169,7 @@ def benchmark_dynamic(grid: Grid, n_events: int = 30, cluster_size: int = 16, se
                 np.nan_to_num(ff.dist, posinf=0), np.nan_to_num(full_ff.dist, posinf=0))
             if not same:
                 raise AssertionError("réparation du champ incohérente avec le recalcul complet")
-        rows.append(dict(event=e, ff_local_ms=st_ff["time"] * 1e3, ff_full_ms=t_ff_full * 1e3,
+        rows.append(dict(placement=placement, event=e, ff_local_ms=st_ff["time"] * 1e3, ff_full_ms=t_ff_full * 1e3,
                          ff_cells_updated=st_ff["updated"], hpa_local_ms=t_hpa_local * 1e3,
                          hpa_full_ms=t_hpa_full * 1e3,
                          hpa_clusters=st_hpa["clusters_recomputed"]))
