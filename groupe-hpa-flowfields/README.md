@@ -179,7 +179,7 @@ requête contre 4,4 ms pour HPA* k=16 (**×36**), pour des chemins 4,5 % plus lo
 ![Passage à l'échelle](figures/agents_scaling.png)
 
 Le coût du champ de flux est **constant** : un seul Dijkstra, quel que soit le nombre
-d'agents. Il est rentable face à A* **dès environ 5 agents**, et **25 fois** plus rapide
+d'agents. Il est rentable face à A* **dès environ 5 agents**, et **24 fois** plus rapide
 pour 200 agents. Ses chemins sont optimaux.
 
 ### 3. Monde dynamique : 30 obstacles successifs (`open_world`)
