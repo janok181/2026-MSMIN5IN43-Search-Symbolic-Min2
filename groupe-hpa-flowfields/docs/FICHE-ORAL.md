@@ -139,7 +139,7 @@ ce cluster et de ses voisins, soit **5 clusters au maximum**. Le test
 
 **« Pourquoi ne pas simplement utiliser A\* ? »**
 Il est optimal mais son coût croît avec la taille de la carte. Sur les cartes
-Dragon Age, il explore environ 17 000 cases par requête, contre environ 1 000
+Dragon Age, il explore 12 000 à 27 000 cases par requête, contre 800 à 1 300
 pour HPA*. Multiplié par des centaines d'agents à 60 images par seconde, ce
 n'est plus tenable.
 
@@ -193,7 +193,45 @@ relire le code, à valider les résultats et à préparer l'analyse.
 
 ---
 
-## 5. Les chiffres clés
+## 5. Les chiffres clés (à connaître par cœur)
 
-Voir la section **Résultats** du README (copiée depuis `results/*.csv`, produits
-par le notebook).
+| Fait | Chiffre |
+|---|---|
+| HPA* k=16 vs A*, moyenne sur les 6 cartes | **×16** plus rapide, chemins **+4,8 %** |
+| Le même avec lissage | ×6 plus rapide, chemins **+1,1 %** |
+| Grande carte Dragon Age `orz100d` | A* 160 ms, HPA* 4,4 ms (**×36**) |
+| Nœuds développés en moyenne | A* 9 569, HPA* k=16 780 |
+| Pire chemin HPA* (sans lissage) | +11,7 % (k=16) |
+| Weighted A* (w=1,5) | seulement ×4 plus rapide, pour le même +4,8 % |
+| Prétraitement HPA* k=16 | environ 1,2 s, amorti après environ 35 requêtes |
+| Taille du graphe abstrait (k=16) | environ 2 300 nœuds, contre 40 000 à 100 000 cases |
+| Foule de 200 agents | champ de flux 0,12 s, A* 3,0 s (**×24**). Rentable dès environ 5 agents |
+| Obstacle quelconque | réparation du champ 0,13 ms vs 116 ms (**×900**, médiane) |
+| Obstacle sur une artère (pire cas) | 54 ms vs 118 ms (×2 seulement) |
+| Mise à jour locale HPA* | environ 22 ms vs environ 900 ms (**×40**) |
+| Tests | 40, tous verts |
+
+### Ce qui a été corrigé en cours de route (à raconter, c'est valorisé)
+1. **Carte « monde ouvert » trop facile :** la première version était libre à 91 % et
+   A* y allait presque en ligne droite. Les seuils sont maintenant pris sur les quantiles
+   du bruit (60 % de cases libres), ce qui donne une carte représentative.
+2. **Réparation du champ plus lente que le recalcul :** l'algorithme était juste, mais
+   les accès case par case à un tableau numpy sont lents en Python. Passer à des listes
+   Python a doublé la vitesse. La leçon : mesurer avant de conclure qu'un algorithme
+   « incrémental » est forcément plus rapide.
+3. **Le pire cas est aussi montré :** un premier benchmark ne plaçait les obstacles que
+   sur des chemins empruntés. Un scénario « obstacle quelconque » a été ajouté, et les
+   deux sont présentés.
+4. **Une hypothèse revue :** on pensait que le surcoût de HPA* se concentrait sur les
+   trajets courts. Les données montrent un effet modeste (7 % contre 4,5 %), et le texte
+   a été corrigé en conséquence.
+
+### Plan de soutenance suggéré (environ 10 à 12 minutes)
+1. Le problème (1 min, slide 2)
+2. Les trois approches (1 min, slide 3)
+3. HPA* : construction et requête (2 min, slides 4 et 5), en montrant le graphe abstrait
+4. Le champ de flux (1 min, slide 6)
+5. Le protocole et la fiabilité : vérificateur et tests (1 min, slide 7)
+6. Les résultats (3 min, slides 8 à 11), avec les GIF
+7. Conclusions et limites (1 à 2 min, slides 12 et 13)
+8. La démo : `python scripts/demo.py` ou les GIF déjà générés (1 min)
