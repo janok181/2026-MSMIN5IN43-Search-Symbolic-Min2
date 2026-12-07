@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+# Secrets
+.env
+# Données téléchargées (seul le script est commité)
+data/raw/
