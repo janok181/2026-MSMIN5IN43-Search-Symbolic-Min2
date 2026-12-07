@@ -51,8 +51,8 @@ groupe-hpa-flowfields/
 │   ├── build_notebook.py    # source du notebook : le reconstruit et l'exécute
 │   ├── build_slides.py      # génère slides/soutenance.pptx depuis results/ et figures/
 │   └── export_pdf.ps1       # exporte les slides en PDF (Windows + PowerPoint)
-├── figures/   results/   slides/   data/README.md
-└── docs/FICHE-ORAL.md       # explications détaillées et questions probables
+└── figures/   results/   slides/   data/README.md
+
 ```
 
 Les algorithmes partagent la même représentation (`Grid`) et le même vérificateur.
